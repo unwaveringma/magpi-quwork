@@ -11,6 +11,12 @@
 
 ## 安装
 
+把下面这段直接发给你的 Agent，即可一键配置到 magpie：
+
+```text
+请把 https://github.com/unwaveringma/magpi-quwork 安装并配置到我的 magpie。先确认 magpie 命令可用，再执行 magpie plugin add unwaveringma/magpi-quwork；安装后确认 quwork 供应商和 QuWork 面板已出现，并引导我登录。不要重启 magpie，也不要读取或输出我的 token。
+```
+
 ```bash
 # 从 GitHub 安装
 magpie plugin add unwaveringma/magpi-quwork
