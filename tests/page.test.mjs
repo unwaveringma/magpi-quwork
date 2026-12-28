@@ -8,7 +8,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { mkdtempSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import net from "node:net"
@@ -16,13 +16,14 @@ import net from "node:net"
 import { QuWorkAuthPlugin, QuWorkPage } from "../index.mjs"
 import { createPageServer, resolvePort, resolveCredential, DEFAULT_SETTINGS, pickPort, autostartEnabled } from "../server.mjs"
 import { upsertAccount } from "../src/auth-store.mjs"
+import { listenFetchable, removeTestDir } from "./helpers.mjs"
 
 const TOKEN = "platform-token-zzz"
 const LLM = "sk-llm-token-abc123456789"
 
 function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), "quwork-page-"))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  removeTestDir(t, dir)
   return dir
 }
 
@@ -55,8 +56,7 @@ async function startServer(t, opts = {}) {
     now: () => 1_700_000_000_000,
     ...opts,
   })
-  await new Promise((done) => server.listen(0, "127.0.0.1", done))
-  const port = server.address().port
+  const port = await listenFetchable(server)
   t.after(() => new Promise((done) => server.close(() => done())))
 
   return { base: `http://127.0.0.1:${port}`, count: () => upstream }
@@ -540,8 +540,7 @@ async function startRecording(t, opts = {}) {
     // ⚠ 显式放在 opts 之后：调用方给了 fetchImpl 就用它的；否则用会计数的探针
     fetchImpl: opts.fetchImpl ?? fetchImpl,
   })
-  await new Promise((done) => server.listen(0, "127.0.0.1", done))
-  const port = server.address().port
+  const port = await listenFetchable(server)
   t.after(() => new Promise((done) => server.close(() => done())))
   return { base: `http://127.0.0.1:${port}`, calls }
 }

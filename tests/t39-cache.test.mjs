@@ -15,10 +15,11 @@
 
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { listenFetchable, removeTestDir } from "./helpers.mjs"
 
 import { makeModelsHook, refreshCatalogCache } from "../src/hooks/models.mjs"
 import { makeUsageHook, windowsFromSelf, rememberUsage, NOTE_PREFIX } from "../src/hooks/usage.mjs"
@@ -37,7 +38,7 @@ const TOKEN = "platform-token-zzz999"
 
 function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), "quwork-t39-"))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  removeTestDir(t, dir)
   return dir
 }
 
@@ -173,9 +174,8 @@ test("T39-5b) 面板「刷新」写额度缓存（副产品）→ auth.usage 仍
       return Response.json({ success: true, data: {} })
     },
   })
-  await new Promise((done) => server.listen(0, "127.0.0.1", done))
+  const port = await listenFetchable(server)
   t.after(() => new Promise((done) => server.close(() => done())))
-  const port = server.address().port
 
   const res = await fetch(`http://127.0.0.1:${port}/api/accounts/refresh`, {
     method: "POST",

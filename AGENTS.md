@@ -86,7 +86,7 @@
 | 12 | 浏览器登录永远超时 | 轮询要比**整份凭据**（token 可能不变），不能只比 token 字符串 | `index.mjs:325-352` |
 | 13 | 一次粘多条只存进去 1 个 | 宿主一次登录只保存一个账号；第 2..N 条必须自己走 `client.auth.set` | `src/paste-import.mjs:24-31`、`index.mjs:641-643` |
 | 14 | quwork 的积分明明有，卡片却说要补平台 token | 两个 token 用途**严格分离**：`llmToken` 调模型、`token` 读积分；`token` 可能是落盘的 `token` 或 magpie 存的 `refresh`，两个都要认 | `src/hooks/usage.mjs:5-13`、`:189-191`、`:206-216` |
-| 15 | 平台接口偶尔被判风控 | 平台接口**不带** `X-QurWork-*`（带了会被当成桌面客户端走另一条风控）；那两个头只给模型平面 | `src/hooks/loader.mjs:20-29`、`src/hooks/usage.mjs:219-222` |
+| 15 | 平台接口偶尔被判风控 / 误报版本过低 | 发码 / 登录与 `/api/user/self` **不带** `X-QurWork-*`（带了会被滑块挡）；已登录平台接口与模型平面**必须带**（不带会假报 `client_version_too_low`） | `src/invite.mjs:1-14`、`src/hooks/usage.mjs:219-222`、`src/login.mjs:122` |
 
 ## 四、测试入口
 

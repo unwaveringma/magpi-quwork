@@ -11,7 +11,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -23,10 +23,11 @@ import { readAll, upsertAccount } from "../src/auth-store.mjs"
 import { MODEL_BASE_URL } from "../src/constants.mjs"
 import { MODELS_CACHE_FILE, cacheFilePath } from "../src/cache.mjs"
 import { createPageServer } from "../server.mjs"
+import { listenFetchable, removeTestDir } from "./helpers.mjs"
 
 function tempDir(t) {
   const dir = mkdtempSync(join(tmpdir(), "quwork-opt-"))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  removeTestDir(t, dir)
   return dir
 }
 
@@ -402,7 +403,7 @@ test("panel server：accountsRefresh 失败保留旧积分不计 okCount；accou
       return Response.json({ success: true, data: {} })
     },
   })
-  await new Promise((done) => server.listen(0, "127.0.0.1", done))
+  await listenFetchable(server)
   t.after(
     () =>
       new Promise((done) => {

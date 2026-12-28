@@ -1,6 +1,6 @@
 // invite.mjs 邀请码 / 签到 / 权益（平台 API 封装）。
 //
-// # 端点（全部 `Authorization: Bearer <平台 token>`，**不带** X-QurWork-*）
+// # 端点（全部 `Authorization: Bearer <平台 token>`，**带** X-QurWork-Env / Version）
 //
 //	GET  /api/user/invite/summary          → {invite_code, invited_count, points, quota}
 //	POST /api/user/activate   {invite_code, device_identifier, device_uuid:""}
@@ -10,8 +10,9 @@
 //	GET  /api/user/benefit/monthly-gifts
 //	POST /api/user/benefit/redeem   {order_id: <int64>}   ← 不是 code！
 //
-// ⚠ 平台接口一律不带 `x-qurwork-env` / `x-qurwork-version`：真机实测带上会触发
-//   阿里云滑块/风控（同一请求不带就正常）。那两个头只属于**模型平面**。
+// ⚠ 已登录平台接口**必须带** `x-qurwork-env` / `x-qurwork-version`（不带会误报
+//   client_version_too_low）。发码 / 登录与 `/api/user/self` 不带
+//   （见 src/login.mjs、src/hooks/usage.mjs）。
 
 import { ENV_HEADERS, PLATFORM_BASE_URL, PLATFORM_TIMEOUT_MS } from "./constants.mjs"
 
